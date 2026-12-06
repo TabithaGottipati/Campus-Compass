@@ -119,7 +119,7 @@ pair<unordered_map<int, int>, unordered_map<int, int>> LocationGraph::dijkstra(i
             continue;
         }
 
-        for (auto edge : adjList[currNode]) {
+        for (auto edge : adjList.at(currNode)) {
             int currNeigh = edge.second;
             int currNeighWeight = edge.first;
 
