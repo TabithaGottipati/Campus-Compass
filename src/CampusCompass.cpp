@@ -196,7 +196,10 @@ void CampusCompass::PrintZone(string id) {
     set<int> requiredNodes;
     for (const auto& code : student->classCodes) {
         int loc = db.getClassLocation(code);
-        if (loc == -1 || timeToClasses[loc] == -1) continue;
+
+        // use .count() and .at() instead of [] to avoid inserting default values
+        if (loc == -1 || !timeToClasses.count(loc) || timeToClasses.at(loc) == -1)
+            continue;
 
         vector<int> path = graph.getPath(previous, student->residenceLocationId, loc);
         for (int node : path)
