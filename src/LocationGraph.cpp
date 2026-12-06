@@ -171,15 +171,12 @@ vector<int> LocationGraph::getPath(const unordered_map<int, int>& previous, int 
 
 
 int LocationGraph::primMST(const set<int>& nodes) {
-    if (nodes.empty()) {
-        return 0;
-    }
+    if (nodes.empty()) return 0;
 
-    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
+    priority_queue<pair<int,int>, vector<pair<int,int>>, greater<pair<int,int>>> pq;
     set<int> visited;
     int totalCost = 0;
 
-    // Start the MST from the first node in the set.
     int start = *nodes.begin();
     pq.push({0, start});
 
@@ -187,22 +184,19 @@ int LocationGraph::primMST(const set<int>& nodes) {
         auto [weight, curr] = pq.top();
         pq.pop();
 
-        // Skip locations already included in the MST.
-        if (visited.count(curr)) {
-            continue;
-        }
-
+        if (visited.count(curr)) continue;
         visited.insert(curr);
         totalCost += weight;
 
-        // Consider only neighbors belonging to the specified subgraph.
         for (const auto& edge : getNeighborsInSet(curr, nodes)) {
-            int neighbor = edge.second;
+            int neighbor   = edge.second;
             int edgeWeight = edge.first;
 
-            if (!visited.count(neighbor)) {
+            // skip closed edges
+            if (closedEdges.count({min(curr, neighbor), max(curr, neighbor)})) continue;
+
+            if (!visited.count(neighbor))
                 pq.push({edgeWeight, neighbor});
-            }
         }
     }
 
