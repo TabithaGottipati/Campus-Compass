@@ -172,33 +172,35 @@ bool CampusCompass::ParseCommand(const string& command) {
 // Private handlers
 
 void CampusCompass::PrintShortest(string id) {
-    cout << "Time For Shortest Edges: " << db.getStudent(id)->name << endl;
+    const StudentDatabase::Student* student = db.getStudent(id);
+    if (!student) { cout << "unsuccessful\n"; return; }
 
-    // Calculate shortest travel times from the student's residence.
-    auto timeToClasses = graph.dijkstra(db.getStudent(id)->residenceLocationId).first;
+    cout << "Time For Shortest Edges: " << student->name << "\n";
 
-    for (auto classCode : db.getStudent(id)->classCodes) {
-        cout << classCode << ": " << timeToClasses[db.getClassLocation(classCode)] << endl;
+    auto timeToClasses = graph.dijkstra(student->residenceLocationId).first;
+
+    for (const auto& classCode : student->classCodes) {
+        int loc = db.getClassLocation(classCode);
+        int dist = (loc != -1 && timeToClasses.count(loc) && timeToClasses[loc] != -1)
+                   ? timeToClasses[loc] : -1;
+        cout << classCode << ": " << dist << "\n";
     }
 }
 
 void CampusCompass::PrintZone(string id) {
     const StudentDatabase::Student* student = db.getStudent(id);
+    if (!student) { cout << "unsuccessful\n"; return; }
 
     auto [timeToClasses, previous] = graph.dijkstra(student->residenceLocationId);
 
     set<int> requiredNodes;
     for (const auto& code : student->classCodes) {
         int loc = db.getClassLocation(code);
-        if (loc == -1 || timeToClasses[loc] == -1) {
-            continue;
-        }
+        if (loc == -1 || timeToClasses[loc] == -1) continue;
 
-        // Collect all nodes along the path from the residence to the class.
         vector<int> path = graph.getPath(previous, student->residenceLocationId, loc);
-        for (int node : path) {
+        for (int node : path)
             requiredNodes.insert(node);
-        }
     }
 
     int cost = graph.primMST(requiredNodes);
@@ -214,7 +216,7 @@ int toMinutes(const string& time) {
 
 void CampusCompass::VerifySchedule(string id) {
     const StudentDatabase::Student* student = db.getStudent(id);
-
+    if (!student) { cout << "unsuccessful\n"; return; }
     // A schedule with only one class does not require travel verification.
     if (student->classCodes.size() == 1) {
         cout << "unsuccessful\n";

@@ -92,10 +92,8 @@ int LocationGraph::checkEdgeStatus(int x, int y) {
 
 
 bool LocationGraph::isConnected(int x, int y) {
-    if (dijkstra(x).first[y] != -1) {
-        return true;
-    }
-    return false;
+    auto result = dijkstra(x).first;
+    return result.count(y) && result.at(y) != -1;
 }
 
 
